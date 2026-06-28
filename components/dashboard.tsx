@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Columns3, CalendarDays, LayoutGrid, Plus, Search, Table2, Wallet } from "lucide-react"
+import { AlertTriangle, Columns3, CalendarDays, LayoutGrid, Plus, Search, Table2, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -30,6 +30,7 @@ import {
   ordersWithDeadline,
   startOfWeek,
 } from "@/lib/calendar"
+import { daysUntilDeadline } from "@/lib/deadline-utils"
 
 export function Dashboard({ initialOrders }: { initialOrders: Order[] }) {
   const router = useRouter()
@@ -68,6 +69,17 @@ export function Dashboard({ initialOrders }: { initialOrders: Order[] }) {
       endOfWeek(now),
     ).length
   }, [initialOrders])
+
+  const urgentCount = useMemo(() => 
+    initialOrders.filter(o => {
+      const days = daysUntilDeadline(o.deadline)
+      return days !== null && days <= 2
+    }).length,
+  [initialOrders])
+
+  const noDeadlineCount = useMemo(() => 
+    initialOrders.filter(o => !o.deadline).length,
+  [initialOrders])
 
   function refresh() {
     router.refresh()
@@ -132,6 +144,27 @@ export function Dashboard({ initialOrders }: { initialOrders: Order[] }) {
               accent
             />
           </div>
+
+          {(urgentCount > 0 || noDeadlineCount > 0) && (
+            <div className="flex flex-wrap gap-2">
+              {urgentCount > 0 && (
+                <div className="flex items-center gap-1.5 rounded-md border border-red-400/30 bg-red-500/10 px-3 py-1.5">
+                  <span className="h-2 w-2 rounded-full bg-red-500" />
+                  <span className="text-xs font-medium text-red-600">
+                    {urgentCount} urgente{urgentCount > 1 ? "s" : ""} (≤2 días)
+                  </span>
+                </div>
+              )}
+              {noDeadlineCount > 0 && (
+                <div className="flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-500/10 px-3 py-1.5">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                  <span className="text-xs font-medium text-amber-600">
+                    {noDeadlineCount} pedido{noDeadlineCount > 1 ? "s" : ""} sin fecha límite
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </header>
 

@@ -42,7 +42,7 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   "diseñado feedback ok": "Diseñado / Feedback OK",
   impreso: "Impreso",
   pintado: "Pintado",
-  empaquetado: "Empaquetado",
+  empaquetado: "Packaging",
   enviado: "Enviado",
 }
 

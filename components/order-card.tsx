@@ -1,8 +1,9 @@
 "use client"
 
 import Image from "next/image"
-import { Globe, ImageIcon } from "lucide-react"
+import { Globe, ImageIcon, AlertTriangle } from "lucide-react"
 import { DESIGN_FIELDS, formatCurrency, getOrderProductType, ORDER_TYPE_STYLES, type Order } from "@/lib/orders"
+import { getDeadlinePriorityColor } from "@/lib/deadline-utils"
 import { getDriveImageUrl } from "@/lib/google-drive"
 import { cn } from "@/lib/utils"
 
@@ -18,6 +19,8 @@ export function OrderCard({ order, onClick, onDragStart, draggable }: OrderCardP
     order.design_2d_url || order.design_3d_url || order.design_box_url
   const designCount = DESIGN_FIELDS.filter((f) => order[f.key]).length
   const typeStyle = ORDER_TYPE_STYLES[getOrderProductType(order)]
+  const priorityColor = getDeadlinePriorityColor(order.deadline)
+  const hasDeadline = !!order.deadline
 
   return (
     <button
@@ -26,11 +29,33 @@ export function OrderCard({ order, onClick, onDragStart, draggable }: OrderCardP
       draggable={draggable}
       onDragStart={onDragStart}
       className={cn(
-        "group flex w-full flex-col gap-2 rounded-lg border p-2 text-left shadow-sm transition-colors active:cursor-grabbing",
+        "group relative flex w-full flex-col gap-2 rounded-lg border p-2 text-left shadow-sm transition-colors active:cursor-grabbing",
         typeStyle.card,
       )}
     >
-      <div className="flex items-center justify-between gap-1">
+      {/* Deadline priority dot - top left corner */}
+      {hasDeadline && (
+        <span
+          className={cn(
+            "absolute left-1.5 top-1.5 z-10 h-2 w-2 rounded-full",
+            priorityColor
+          )}
+          title={
+            priorityColor.includes("red") ? "Urgente (≤2 días)" :
+            priorityColor.includes("orange") ? "Próximo (≤7 días)" :
+            "En plazo (>7 días)"
+          }
+        />
+      )}
+
+      {/* No deadline warning - top left corner */}
+      {!hasDeadline && (
+        <div className="absolute left-1 top-1 z-10">
+          <AlertTriangle className="h-3 w-3 text-destructive" title="Sin fecha límite" />
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-1 pl-3">
         <span className="truncate font-mono text-xs font-semibold text-foreground">
           {order.order_number}
         </span>
@@ -39,7 +64,7 @@ export function OrderCard({ order, onClick, onDragStart, draggable }: OrderCardP
         </span>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 pl-3">
         <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
           {thumb ? (
             <Image
@@ -63,17 +88,18 @@ export function OrderCard({ order, onClick, onDragStart, draggable }: OrderCardP
           <p className="truncate text-[11px] text-muted-foreground">
             {order.product || "Sin producto"}
           </p>
-          {order.country && (
-            <p className="mt-0.5 flex items-center gap-1 truncate text-[10px] text-muted-foreground">
-              <Globe className="h-3 w-3" />
-              {order.country}
-            </p>
-          )}
+          <div className="mt-1 flex flex-wrap gap-1">
+            {order.country && (
+              <span className="flex items-center gap-1 truncate text-[10px] text-muted-foreground">
+                <Globe className="h-3 w-3 shrink-0" />
+                {order.country}
+              </span>
+            )}
+            <span className="text-[10px] text-muted-foreground">
+              {designCount}/3
+            </span>
+          </div>
         </div>
-      </div>
-
-      <div className="text-[10px] text-muted-foreground">
-        <span>{designCount}/3 diseños</span>
       </div>
     </button>
   )

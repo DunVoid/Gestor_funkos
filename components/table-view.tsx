@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { ImageIcon } from "lucide-react"
+import { ImageIcon, AlertTriangle } from "lucide-react"
 import {
   Table,
   TableBody,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table"
 import { StatusBadge } from "@/components/status-badge"
 import { DESIGN_FIELDS, formatCurrency, formatDate, getOrderProductType, ORDER_TYPE_STYLES, type Order } from "@/lib/orders"
+import { getDeadlinePriorityColor, sortByDeadlinePriority } from "@/lib/deadline-utils"
 import { isDeadlineOverdue } from "@/lib/calendar"
 import { cn } from "@/lib/utils"
 
@@ -29,11 +30,14 @@ export function TableView({ orders, onSelect }: TableViewProps) {
     )
   }
 
+  const sortedOrders = sortByDeadlinePriority(orders)
+
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
+            <TableHead className="w-8"></TableHead>
             <TableHead className="w-28">Pedido</TableHead>
             <TableHead>Cliente</TableHead>
             <TableHead>País</TableHead>
@@ -45,7 +49,7 @@ export function TableView({ orders, onSelect }: TableViewProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {orders.map((order) => {
+          {sortedOrders.map((order) => {
             const thumb =
               order.design_3d_url || order.design_2d_url || order.design_box_url
             const designCount = DESIGN_FIELDS.filter((f) => order[f.key]).length
@@ -56,6 +60,13 @@ export function TableView({ orders, onSelect }: TableViewProps) {
                 onClick={() => onSelect(order)}
                 className={cn("cursor-pointer border-b", typeStyle.row)}
               >
+                <TableCell className="w-8">
+                  {order.deadline ? (
+                    <span className={cn("block h-2 w-2 rounded-full", getDeadlinePriorityColor(order.deadline))} />
+                  ) : (
+                    <AlertTriangle className="h-3.5 w-3.5 text-destructive" title="Sin fecha límite" />
+                  )}
+                </TableCell>
                 <TableCell className="font-mono font-medium">
                   {order.order_number}
                 </TableCell>

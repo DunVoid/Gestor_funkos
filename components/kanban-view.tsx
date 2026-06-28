@@ -11,6 +11,7 @@ import {
   type OrderStatus,
 } from "@/lib/orders"
 import { OrderCard } from "@/components/order-card"
+import { sortByDeadlinePriority } from "@/lib/deadline-utils"
 import { updateOrderStatus } from "@/app/actions"
 import { toast } from "sonner"
 
@@ -39,7 +40,7 @@ export function KanbanView({ orders, onSelect, onChanged }: KanbanViewProps) {
   return (
     <div className="grid min-w-0 grid-cols-6 gap-2">
       {ORDER_STATUSES.map((status) => {
-        const items = orders.filter((o) => o.status === status)
+        const items = sortByDeadlinePriority(orders.filter((o) => o.status === status))
         const total = items.reduce((sum, o) => sum + Number(o.revenue || 0), 0)
         const style = STATUS_STYLES[status]
         return (

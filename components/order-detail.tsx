@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
-import { Globe, CalendarClock, Package, Pencil, Trash2, User, FolderOpen } from "lucide-react"
+import { Globe, CalendarClock, CalendarCheck, Package, Pencil, Trash2, User, FolderOpen } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -49,6 +49,8 @@ export function OrderDetail({
   onChanged,
 }: OrderDetailProps) {
   const [isPending, startTransition] = useTransition()
+  const [editingDeadline, setEditingDeadline] = useState(false)
+  const [deadlineValue, setDeadlineValue] = useState("")
   const [designs, setDesigns] = useState<
     Record<DesignField, string | null>
   >({
@@ -75,6 +77,8 @@ export function OrderDetail({
         design_3d_validated: order.design_3d_validated,
         design_box_validated: order.design_box_validated,
       })
+      setDeadlineValue(order.deadline || "")
+      setEditingDeadline(false)
     }
   }, [order])
 
@@ -127,6 +131,20 @@ export function OrderDetail({
     })
   }
 
+  function handleDeadlineSave() {
+    if (!order) return
+    startTransition(async () => {
+      const res = await updateOrder(order.id, { deadline: deadlineValue || null })
+      if (res.error) {
+        toast.error(res.error)
+        return
+      }
+      toast.success("Fecha límite actualizada")
+      setEditingDeadline(false)
+      onChanged()
+    })
+  }
+
   function handleStatus(status: OrderStatus) {
     if (!order) return
     startTransition(async () => {
@@ -167,14 +185,52 @@ export function OrderDetail({
             <Info icon={User} label="Cliente" value={order.customer_name || "—"} />
             <Info icon={Globe} label="País" value={order.country || "—"} />
             <Info icon={Package} label="Producto" value={order.product || "—"} />
-            <Info
-              icon={CalendarClock}
-              label="Fecha límite"
-              value={formatDate(order.deadline)}
-              className={
-                isDeadlineOverdue(order.deadline) ? "text-destructive" : undefined
-              }
-            />
+            <div className={cn(
+              "rounded-lg border border-border bg-card p-3 cursor-pointer",
+              isDeadlineOverdue(order.deadline) && !editingDeadline && "border-destructive/40"
+            )}>
+              <div className="flex items-center justify-between">
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <CalendarCheck className="h-3.5 w-3.5" />
+                  Fecha límite
+                </p>
+                {!editingDeadline && (
+                  <button 
+                    onClick={() => setEditingDeadline(true)}
+                    className="text-[10px] text-primary hover:underline"
+                  >
+                    Editar
+                  </button>
+                )}
+              </div>
+              {editingDeadline ? (
+                <div className="mt-1.5 flex gap-2">
+                  <input
+                    type="date"
+                    value={deadlineValue}
+                    onChange={(e) => setDeadlineValue(e.target.value)}
+                    className="flex h-8 w-full rounded-md border border-border bg-background px-2 text-sm"
+                    autoFocus
+                  />
+                  <Button size="sm" onClick={handleDeadlineSave} disabled={isPending}>
+                    Guardar
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => {
+                    setEditingDeadline(false)
+                    setDeadlineValue(order.deadline || "")
+                  }}>
+                    Cancelar
+                  </Button>
+                </div>
+              ) : (
+                <p className={cn(
+                  "mt-0.5 truncate font-medium",
+                  isDeadlineOverdue(order.deadline) && "text-destructive"
+                )}>
+                  {formatDate(order.deadline)}
+                </p>
+              )}
+            </div>
             <div className="rounded-lg border border-border bg-card p-3">
               <p className="text-xs text-muted-foreground">Dinero generado</p>
               <p className="mt-0.5 text-lg font-semibold text-positive">
