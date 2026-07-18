@@ -1,4 +1,4 @@
-export type OrderStatus =
+﻿export type OrderStatus =
   | "pendiente"
   | "diseñado feedback ok"
   | "impreso"
@@ -91,11 +91,14 @@ export const DESIGN_FIELDS = [
 
 export type DesignField = (typeof DESIGN_FIELDS)[number]["key"]
 
-export type OrderProductType = "custom-funko" | "palworld" | "other"
+export type OrderProductType = "custom-funko" | "palworld" | "stalker-detector" | "breach-funko" | "peak" | "other"
 
 export const ORDER_TYPE_LABELS: Record<OrderProductType, string> = {
   "custom-funko": "Custom Funko",
   palworld: "Palworld",
+  "stalker-detector": "Stalker Detector",
+  "breach-funko": "Breach Funko",
+  peak: "Peak",
   other: "Otros",
 }
 
@@ -110,6 +113,18 @@ export const ORDER_TYPE_STYLES: Record<
   palworld: {
     card: "border-sky-500/45 bg-sky-500/15 hover:border-sky-500/70 hover:bg-sky-500/25",
     row: "border-sky-500/20 bg-sky-500/12 hover:bg-sky-500/20",
+  },
+  "stalker-detector": {
+    card: "border-yellow-500/45 bg-yellow-500/15 hover:border-yellow-500/70 hover:bg-yellow-500/25",
+    row: "border-yellow-500/20 bg-yellow-500/12 hover:bg-yellow-500/20",
+  },
+  "breach-funko": {
+    card: "border-red-500/45 bg-red-500/15 hover:border-red-500/70 hover:bg-red-500/25",
+    row: "border-red-500/20 bg-red-500/12 hover:bg-red-500/20",
+  },
+  peak: {
+    card: "border-purple-400/45 bg-purple-400/15 hover:border-purple-400/70 hover:bg-purple-400/25",
+    row: "border-purple-400/20 bg-purple-400/12 hover:bg-purple-400/20",
   },
   other: {
     card: "border-border/80 bg-muted/45 hover:border-border hover:bg-muted/65",
@@ -129,6 +144,15 @@ export function getOrderProductType(
   }
   if (text.includes("palworld")) {
     return "palworld"
+  }
+  if (text.includes("stalker detector") || text.includes("stalker")) {
+    return "stalker-detector"
+  }
+  if (text.includes("breach funko") || text.includes("breach")) {
+    return "breach-funko"
+  }
+  if (text.includes("peak")) {
+    return "peak"
   }
   return "other"
 }
@@ -153,3 +177,4 @@ export function formatDate(date: string | null) {
 function parseDateOnly(date: string) {
   return new Date(`${date}T12:00:00`)
 }
+

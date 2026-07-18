@@ -31,6 +31,15 @@ import {
 import { createOrder, updateOrder, type OrderInput } from "@/app/actions"
 import { toast } from "sonner"
 
+const PRODUCT_OPTIONS = [
+  "Custom Funko",
+  "Palworld",
+  "Stalker Detector",
+  "Breach Funko",
+  "Peak",
+  "Otros",
+]
+
 interface OrderFormProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -154,11 +163,21 @@ export function OrderForm({ open, onOpenChange, order, onSaved }: OrderFormProps
               />
             </Field>
             <Field label="Producto">
-              <Input
+              <Select
                 value={form.product}
-                onChange={(e) => set("product", e.target.value)}
-                placeholder="Figura personalizada"
-              />
+                onValueChange={(v) => set("product", v)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Seleccionar producto..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {PRODUCT_OPTIONS.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {p}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
             <Field label="Fecha límite">
               <Input
@@ -253,3 +272,7 @@ function Field({
     </div>
   )
 }
+
+
+
+
